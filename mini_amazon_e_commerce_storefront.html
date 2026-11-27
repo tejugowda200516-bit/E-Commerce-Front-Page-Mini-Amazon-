@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniAmazon | Week 4 Capstone Project - Tejashwini. C</title>
+    <style>
+        /* ==================== 1. RESET & BASE STYLES ==================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            color: #111827;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==================== 2. STICKY AMAZON-INSPIRED HEADER ==================== */
+        header {
+            background-color: #131921;
+            color: #ffffff;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #ffffff;
+            cursor: pointer;
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo span {
+            color: #ff9900;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 580px;
+            display: flex;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px 0 0 6px;
+            font-size: 0.95rem;
+            outline: none;
+            color: #111827;
+        }
+
+        .search-bar button {
+            background-color: #febd69;
+            border: none;
+            padding: 0 18px;
+            border-radius: 0 6px 6px 0;
+            font-weight: 700;
+            cursor: pointer;
+            color: #111827;
+            transition: background-color 0.2s;
+        }
+
+        .search-bar button:hover {
+            background-color: #f3a847;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background-color: transparent;
+            border: 1px solid #374151;
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-btn:hover {
+            border-color: #ff9900;
+            color: #ff9900;
+        }
+
+        .cart-badge {
+            background-color: #ff9900;
+            color: #111827;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        /* ==================== 3. HERO BANNER ==================== */
+        .hero {
+            background: linear-gradient(135deg, #232f3e 0%, #37475a 100%);
+            color: #ffffff;
+            padding: 36px 24px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            color: #e5e7eb;
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ==================== 4. MAIN CONTENT & FILTERS ==================== */
+        main {
+            width: 100%;
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        .filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .categories {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            padding: 8px 16px;
+            border: 1px solid #d1d5db;
+            background-color: #ffffff;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #374151;
+            transition: 0.2s;
+        }
+
+        .cat-btn.active,
+        .cat-btn:hover {
+            background-color: #232f3e;
+            color: #ffffff;
+            border-color: #232f3e;
+        }
+
+        .result-count {
+            font-size: 0.88rem;
+            color: #4b5563;
+            font-weight: 500;
+        }
+
+        /* ==================== 5. PRODUCT CARDS GRID ==================== */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 22px;
+        }
+
+        .product-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #e5e7eb;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+        }
+
+        .product-img-wrap {
+            width: 100%;
+            height: 195px;
+            background-color: #f9fafb;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover .product-img {
+            transform: scale(1.04);
+        }
+
+        .product-body {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .product-cat {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .product-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            cursor: pointer;
+            color: #111827;
+            line-height: 1.3;
+        }
+
+        .product-title:hover {
+            color: #c45500;
+        }
+
+        .product-rating {
+            font-size: 0.85rem;
+            color: #d97706;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .product-rating span {
+            color: #6b7280;
+            font-weight: 400;
+            font-size: 0.8rem;
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 14px;
+            margin-top: auto;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-details {
+            flex: 1;
+            padding: 9px 10px;
+            border: 1px solid #d1d5db;
+            background-color: #f9fafb;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: #1f2937;
+            transition: 0.2s;
+        }
+
+        .btn-details:hover {
+            background-color: #e5e7eb;
+        }
+
+        .btn-add {
+            flex: 1.3;
+            padding: 9px 10px;
+            border: none;
+            background-color: #ffd814;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: #111827;
+            transition: 0.2s;
+        }
+
+        .btn-add:hover {
+            background-color: #f7ca00;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            background: #ffffff;
+            border-radius: 12px;
+            grid-column: 1 / -1;
+            color: #6b7280;
+        }
+
+        /* ==================== 6. PRODUCT DETAILS POPUP (MODAL) ==================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(17, 24, 39, 0.72);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 200;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-box {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 720px;
+            border-radius: 14px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            position: relative;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background-color: #e5e7eb;
+        }
+
+        .modal-img {
+            width: 100%;
+            height: 100%;
+            min-height: 280px;
+            object-fit: cover;
+            background-color: #f9fafb;
+        }
+
+        .modal-content {
+            padding: 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-desc {
+            font-size: 0.92rem;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+
+        .modal-specs {
+            font-size: 0.85rem;
+            color: #374151;
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 12px 14px;
+            border-radius: 8px;
+            list-style-position: inside;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        /* ==================== 7. SIMPLE CART PAGE ==================== */
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .cart-header h2 {
+            font-size: 1.5rem;
+            color: #111827;
+        }
+
+        .btn-back {
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            color: #111827;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-back:hover {
+            background-color: #f9fafb;
+            border-color: #9ca3af;
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .cart-items-box,
+        .cart-summary-box {
+            background-color: #ffffff;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5e7eb;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .cart-item:first-child {
+            padding-top: 0;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .cart-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .cart-item-price {
+            font-weight: 700;
+            color: #111827;
+            font-size: 0.95rem;
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #d1d5db;
+            background-color: #f9fafb;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .qty-btn:hover {
+            background-color: #e5e7eb;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #dc2626;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .remove-btn:hover {
+            text-decoration: underline;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            color: #4b5563;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            border-top: 2px solid #e5e7eb;
+            padding-top: 14px;
+            margin-top: 14px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px;
+            background-color: #ffd814;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #111827;
+            transition: 0.2s;
+        }
+
+        .btn-checkout:hover {
+            background-color: #f7ca00;
+        }
+
+        .order-success-box {
+            background-color: #ecfdf5;
+            border: 1px solid #10b981;
+            color: #065f46;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* ==================== 8. TOAST NOTIFICATION & FOOTER ==================== */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: #131921;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            border-left: 4px solid #ff9900;
+            z-index: 300;
+            transition: opacity 0.3s;
+        }
+
+        footer {
+            background-color: #131921;
+            color: #9ca3af;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            font-size: 0.85rem;
+        }
+
+        /* ==================== 9. RESPONSIVE MEDIA QUERIES ==================== */
+        @media (max-width: 768px) {
+            header {
+                flex-wrap: wrap;
+                padding: 12px 16px;
+            }
+            .search-bar {
+                order: 3;
+                max-width: 100%;
+                width: 100%;
+            }
+            .modal-box {
+                grid-template-columns: 1fr;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+            .modal-img {
+                height: 220px;
+                min-height: auto;
+            }
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== STICKY HEADER ==================== -->
+    <header>
+        <div class="logo" id="logo-home" title="Go to Home Page">Mini<span>Amazon</span></div>
+
+        <div class="search-bar">
+            <input type="text" id="search-input" placeholder="Search for laptops, headphones, keyboards...">
+            <button type="button" id="search-btn">Search</button>
+        </div>
+
+        <div class="nav-actions">
+            <button type="button" class="nav-btn" id="home-nav-btn">Home</button>
+            <button type="button" class="nav-btn" id="cart-nav-btn">
+                🛒 Cart <span class="cart-badge" id="cart-count">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== HERO BANNER (HOME ONLY) ==================== -->
+    <section class="hero" id="hero-banner">
+        <h1>Upgrade Your Tech &amp; Workspace</h1>
+        <p>Discover curated gadgets, studio audio, and ergonomic desk essentials at student-friendly prices.</p>
+    </section>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main>
+        <!-- VIEW 1: HOME PAGE (FILTERS + PRODUCT GRID) -->
+        <section id="home-view">
+            <div class="filter-bar">
+                <div class="categories" id="category-buttons">
+                    <button type="button" class="cat-btn active" data-category="All">All</button>
+                    <button type="button" class="cat-btn" data-category="Electronics">Electronics</button>
+                    <button type="button" class="cat-btn" data-category="Audio">Audio</button>
+                    <button type="button" class="cat-btn" data-category="Accessories">Accessories</button>
+                    <button type="button" class="cat-btn" data-category="Workspace">Workspace</button>
+                </div>
+                <span class="result-count" id="result-count">Showing 8 products</span>
+            </div>
+
+            <!-- Product Cards Grid populated dynamically by JavaScript -->
+            <div class="product-grid" id="product-grid"></div>
+        </section>
+
+        <!-- VIEW 2: SIMPLE CART PAGE -->
+        <section id="cart-view" class="hidden">
+            <div class="cart-header">
+                <h2>Your Shopping Cart</h2>
+                <button type="button" class="btn-back" id="continue-shopping-btn">← Continue Shopping</button>
+            </div>
+
+            <!-- Simulated Checkout Confirmation Banner -->
+            <div id="order-success-box" class="order-success-box hidden">
+                🎉 Order Placed Successfully! Thank you for shopping with MiniAmazon.
+            </div>
+
+            <div class="cart-layout">
+                <!-- Left Column: Cart Items List -->
+                <div class="cart-items-box" id="cart-items-container"></div>
+
+                <!-- Right Column: Subtotal & Tax Summary -->
+                <div class="cart-summary-box">
+                    <h3 style="margin-bottom: 16px; font-size: 1.15rem;">Order Summary</h3>
+                    <div class="summary-row">
+                        <span>Items (<span id="summary-items-count">0</span>):</span>
+                        <span id="summary-subtotal">₹0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Estimated GST (18%):</span>
+                        <span id="summary-tax">₹0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Delivery:</span>
+                        <span style="color: #059669; font-weight: 600;">FREE</span>
+                    </div>
+                    <div class="summary-total">
+                        <span>Order Total:</span>
+                        <span id="summary-total">₹0</span>
+                    </div>
+                    <button type="button" class="btn-checkout" id="place-order-btn">Place Order</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== PRODUCT DETAILS POPUP (MODAL) ==================== -->
+    <div id="product-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+        <div class="modal-box">
+            <button type="button" class="modal-close" id="close-modal-btn" title="Close Popup">×</button>
+            <img id="modal-img" class="modal-img" src="" alt="Product Image">
+            <div class="modal-content">
+                <span id="modal-cat" class="product-cat">Category</span>
+                <h2 id="modal-title" style="font-size: 1.35rem; color: #111827;">Product Name</h2>
+                <div id="modal-rating" class="product-rating">★★★★☆ <span>(120 reviews)</span></div>
+                <div id="modal-price" class="product-price" style="margin: 4px 0;">₹0</div>
+                <p id="modal-desc" class="modal-desc">Product description goes here.</p>
+                <ul id="modal-specs" class="modal-specs"></ul>
+                <button type="button" class="btn-add" id="modal-add-btn" style="padding: 12px; font-size: 0.95rem; margin-top: auto;">
+                    Add to Cart
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-msg" class="toast hidden">Added to cart!</div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer>
+        Week 4 Capstone Project • MiniAmazon Storefront by Tejashwini. C
+    </footer>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        // 1. PRODUCT CATALOG DATA (Prices in INR ₹)
+        const products = [
+            {
+                id: 1,
+                title: "ProBook UltraSlim 14\" Laptop",
+                category: "Electronics",
+                price: 58999,
+                rating: "4.8",
+                reviews: 342,
+                image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=600&q=80",
+                description: "Lightweight aluminum ultrabook designed for coding, multitasking, and all-day battery life.",
+                specs: [
+                    "14-inch Full HD Anti-Glare IPS Display",
+                    "16GB DDR5 RAM & 512GB NVMe SSD",
+                    "Up to 12 Hours Battery Backup",
+                    "Backlit Keyboard & Fingerprint Sensor"
+                ]
+            },
+            {
+                id: 2,
+                title: "StudioPulse ANC Wireless Headphones",
+                category: "Audio",
+                price: 7499,
+                rating: "4.6",
+                reviews: 215,
+                image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80",
+                description: "Over-ear active noise-cancelling headphones with deep bass and plush memory foam earcups.",
+                specs: [
+                    "Hybrid Active Noise Cancellation (-35dB)",
+                    "40-Hour Playback on Single Charge",
+                    "Bluetooth 5.3 Multipoint Connectivity",
+                    "USB-C Fast Charging (10 mins = 4 hrs)"
+                ]
+            },
+            {
+                id: 3,
+                title: "KeyChronix Mechanical RGB Keyboard",
+                category: "Workspace",
+                price: 4299,
+                rating: "4.7",
+                reviews: 189,
+                image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80",
+                description: "Compact 75% tactile mechanical keyboard built for programmers and fast typists.",
+                specs: [
+                    "Hot-Swappable Tactile Brown Switches",
+                    "Customizable Per-Key RGB Backlighting",
+                    "Wired USB-C & Wireless Bluetooth Modes",
+                    "Compatible with Windows & macOS"
+                ]
+            },
+            {
+                id: 4,
+                title: "ErgoGlide Wireless Vertical Mouse",
+                category: "Accessories",
+                price: 1899,
+                rating: "4.5",
+                reviews: 128,
+                image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80",
+                description: "Ergonomic wireless mouse engineered to reduce wrist strain during long study or work sessions.",
+                specs: [
+                    "Adjustable DPI (800 / 1200 / 1600 / 2400)",
+                    "Silent Click Buttons",
+                    "2.4GHz USB Nano Receiver Included",
+                    "Rechargeable Built-in Battery"
+                ]
+            },
+            {
+                id: 5,
+                title: "SmartWatch Series X AMOLED",
+                category: "Electronics",
+                price: 3999,
+                rating: "4.4",
+                reviews: 410,
+                image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80",
+                description: "Always-on AMOLED smartwatch with fitness tracking, heart-rate monitor, and Bluetooth calling.",
+                specs: [
+                    "1.78-inch Crisp AMOLED Touch Display",
+                    "100+ Sports Modes & SpO2 Monitoring",
+                    "IP68 Water & Dust Resistant",
+                    "7-Day Typical Battery Life"
+                ]
+            },
+            {
+                id: 6,
+                title: "AeroPods Pro True Wireless Earbuds",
+                category: "Audio",
+                price: 2499,
+                rating: "4.5",
+                reviews: 276,
+                image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80",
+                description: "Pocket-sized wireless earbuds delivering crisp vocals, low-latency gaming mode, and clear calls.",
+                specs: [
+                    "Quad-Mic Environmental Noise Cancellation",
+                    "30 Hours Total Playtime with Case",
+                    "IPX5 Sweat & Splash Proof",
+                    "Instant Auto-Pairing Hall Switch"
+                ]
+            },
+            {
+                id: 7,
+                title: "AlumiStand Foldable Laptop Riser",
+                category: "Workspace",
+                price: 1299,
+                rating: "4.8",
+                reviews: 504,
+                image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=600&q=80",
+                description: "Sturdy anodized aluminum laptop stand that elevates your screen to eye level and improves airflow.",
+                specs: [
+                    "Supports 10-inch to 17-inch Laptops",
+                    "6 Adjustable Height Angles",
+                    "Non-Slip Silicone Grip Pads",
+                    "Folds Flat with Travel Pouch"
+                ]
+            },
+            {
+                id: 8,
+                title: "HyperHub 7-in-1 USB-C Docking Adapter",
+                category: "Accessories",
+                price: 2199,
+                rating: "4.6",
+                reviews: 164,
+                image: "https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=600&q=80",
+                description: "Expand a single USB-C port into 4K HDMI, high-speed USB 3.0 ports, SD card reader, and 100W PD.",
+                specs: [
+                    "4K @ 60Hz HDMI Video Output",
+                    "100W USB-C Power Delivery Pass-Through",
+                    "3x USB 3.0 High-Speed Data Ports",
+                    "SD & MicroSD Card Reader Slots"
+                ]
+            }
+        ];
+
+        // 2. STATE & LOCALSTORAGE INITIALIZATION
+        const STORAGE_KEY = "miniamazon_cart_tejashwini";
+        let cart = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        let activeCategory = "All";
+        let searchQuery = "";
+        let currentModalProductId = null;
+
+        // Helper: Format numbers into Indian Rupees (e.g., 58999 -> ₹58,999)
+        function formatINR(amount) {
+            return "₹" + amount.toLocaleString("en-IN");
+        }
+
+        // Helper: Save cart array to localStorage and update header badge
+        function saveCart() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+            updateCartBadge();
+        }
+
+        function updateCartBadge() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById("cart-count").textContent = totalItems;
+        }
+
+        // Helper: Show temporary toast notification
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById("toast-msg");
+            toast.textContent = message;
+            toast.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 2200);
+        }
+
+        // 3. RENDER PRODUCT CARDS GRID ON HOME PAGE
+        function renderProducts() {
+            const grid = document.getElementById("product-grid");
+            const resultCount = document.getElementById("result-count");
+
+            // Filter products by selected category and live search text
+            const filtered = products.filter((product) => {
+                const matchesCategory = activeCategory === "All" || product.category === activeCategory;
+                const matchesSearch =
+                    product.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    product.category.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            resultCount.textContent = `Showing ${filtered.length} product${filtered.length === 1 ? "" : "s"}`;
+            grid.innerHTML = "";
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No matching products found</h3>
+                        <p style="margin-top: 6px;">Try clearing your search term or selecting "All" categories.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach((product) => {
+                const card = document.createElement("article");
+                card.className = "product-card";
+                card.innerHTML = `
+                    <div class="product-img-wrap" data-id="${product.id}">
+                        <img class="product-img" src="${product.image}" alt="${product.title}"
+                             onerror="this.src='https://placehold.co/600x400/e5e7eb/374151?text=${encodeURIComponent(product.title)}'">
+                    </div>
+                    <div class="product-body">
+                        <span class="product-cat">${product.category}</span>
+                        <h3 class="product-title" data-id="${product.id}">${product.title}</h3>
+                        <div class="product-rating">★ ${product.rating} <span>(${product.reviews} reviews)</span></div>
+                        <div class="product-price">${formatINR(product.price)}</div>
+                        <div class="card-actions">
+                            <button type="button" class="btn-details" data-id="${product.id}">View Details</button>
+                            <button type="button" class="btn-add" data-add-id="${product.id}">Add to Cart</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 4. PRODUCT DETAILS POPUP (MODAL) LOGIC
+        function openProductModal(productId) {
+            const product = products.find((p) => p.id === productId);
+            if (!product) return;
+
+            currentModalProductId = product.id;
+
+            const modalImg = document.getElementById("modal-img");
+            modalImg.src = product.image;
+            modalImg.onerror = function () {
+                this.src = `https://placehold.co/600x400/e5e7eb/374151?text=${encodeURIComponent(product.title)}`;
+            };
+
+            document.getElementById("modal-cat").textContent = product.category;
+            document.getElementById("modal-title").textContent = product.title;
+            document.getElementById("modal-rating").innerHTML = `★ ${product.rating} <span>(${product.reviews} customer reviews)</span>`;
+            document.getElementById("modal-price").textContent = formatINR(product.price);
+            document.getElementById("modal-desc").textContent = product.description;
+
+            const specsList = document.getElementById("modal-specs");
+            specsList.innerHTML = product.specs.map((spec) => `<li>${spec}</li>`).join("");
+
+            document.getElementById("product-modal").classList.remove("hidden");
+        }
+
+        function closeProductModal() {
+            document.getElementById("product-modal").classList.add("hidden");
+            currentModalProductId = null;
+        }
+
+        // 5. CART OPERATIONS (ADD, UPDATE QTY, REMOVE)
+        function addToCart(productId) {
+            const product = products.find((p) => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find((item) => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    title: product.title,
+                    price: product.price,
+                    image: product.image,
+                    quantity: 1
+                });
+            }
+
+            saveCart();
+            showToast(`Added "${product.title}" to cart!`);
+        }
+
+        function updateItemQuantity(productId, change) {
+            const itemIndex = cart.findIndex((item) => item.id === productId);
+            if (itemIndex === -1) return;
+
+            cart[itemIndex].quantity += change;
+
+            // Remove item if quantity drops to 0 or below
+            if (cart[itemIndex].quantity <= 0) {
+                cart.splice(itemIndex, 1);
+            }
+
+            saveCart();
+            renderCartPage();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter((item) => item.id !== productId);
+            saveCart();
+            renderCartPage();
+            showToast("Item removed from cart.");
+        }
+
+        // 6. RENDER SIMPLE CART PAGE
+        function renderCartPage() {
+            const container = document.getElementById("cart-items-container");
+            const countEl = document.getElementById("summary-items-count");
+            const subtotalEl = document.getElementById("summary-subtotal");
+            const taxEl = document.getElementById("summary-tax");
+            const totalEl = document.getElementById("summary-total");
+            const placeOrderBtn = document.getElementById("place-order-btn");
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 36px 16px;">
+                        <p style="font-size: 1.1rem; font-weight: 700; margin-bottom: 8px;">Your MiniAmazon Cart is empty</p>
+                        <p style="color: #6b7280; font-size: 0.9rem;">Browse our catalog and click "Add to Cart" to get started.</p>
+                    </div>
+                `;
+                countEl.textContent = "0";
+                subtotalEl.textContent = "₹0";
+                taxEl.textContent = "₹0";
+                totalEl.textContent = "₹0";
+                placeOrderBtn.disabled = true;
+                placeOrderBtn.style.opacity = "0.5";
+                placeOrderBtn.style.cursor = "not-allowed";
+                return;
+            }
+
+            placeOrderBtn.disabled = false;
+            placeOrderBtn.style.opacity = "1";
+            placeOrderBtn.style.cursor = "pointer";
+
+            let totalQty = 0;
+            let subtotal = 0;
+            container.innerHTML = "";
+
+            cart.forEach((item) => {
+                totalQty += item.quantity;
+                subtotal += item.price * item.quantity;
+
+                const row = document.createElement("div");
+                row.className = "cart-item";
+                row.innerHTML = `
+                    <img src="${item.image}" alt="${item.title}"
+                         onerror="this.src='https://placehold.co/150x150/e5e7eb/374151?text=Item'">
+                    <div class="cart-item-info">
+                        <div class="cart-item-title">${item.title}</div>
+                        <div class="cart-item-price">${formatINR(item.price)} each</div>
+                        <div class="qty-controls">
+                            <button type="button" class="qty-btn" data-dec-id="${item.id}">-</button>
+                            <span style="font-weight: 700; min-width: 20px; text-align: center;">${item.quantity}</span>
+                            <button type="button" class="qty-btn" data-inc-id="${item.id}">+</button>
+                            <button type="button" class="remove-btn" data-rem-id="${item.id}">Remove</button>
+                        </div>
+                    </div>
+                    <div style="font-weight: 800; font-size: 1.05rem;">
+                        ${formatINR(item.price * item.quantity)}
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            const tax = Math.round(subtotal * 0.18);
+            const grandTotal = subtotal + tax;
+
+            countEl.textContent = totalQty;
+            subtotalEl.textContent = formatINR(subtotal);
+            taxEl.textContent = formatINR(tax);
+            totalEl.textContent = formatINR(grandTotal);
+        }
+
+        // 7. VIEW SWITCHING (HOME PAGE VS CART PAGE)
+        function showHomePage() {
+            document.getElementById("home-view").classList.remove("hidden");
+            document.getElementById("hero-banner").classList.remove("hidden");
+            document.getElementById("cart-view").classList.add("hidden");
+            document.getElementById("order-success-box").classList.add("hidden");
+        }
+
+        function showCartPage() {
+            document.getElementById("home-view").classList.add("hidden");
+            document.getElementById("hero-banner").classList.add("hidden");
+            document.getElementById("cart-view").classList.remove("hidden");
+            renderCartPage();
+        }
+
+        // 8. EVENT LISTENERS SETUP
+        document.addEventListener("DOMContentLoaded", () => {
+            // Initial render on page load
+            updateCartBadge();
+            renderProducts();
+
+            // Navigation buttons
+            document.getElementById("logo-home").addEventListener("click", showHomePage);
+            document.getElementById("home-nav-btn").addEventListener("click", showHomePage);
+            document.getElementById("continue-shopping-btn").addEventListener("click", showHomePage);
+            document.getElementById("cart-nav-btn").addEventListener("click", showCartPage);
+
+            // Live search input and search button
+            const searchInput = document.getElementById("search-input");
+            searchInput.addEventListener("input", (e) => {
+                searchQuery = e.target.value;
+                showHomePage();
+                renderProducts();
+            });
+
+            document.getElementById("search-btn").addEventListener("click", () => {
+                searchQuery = searchInput.value;
+                showHomePage();
+                renderProducts();
+            });
+
+            // Category filter pills
+            document.getElementById("category-buttons").addEventListener("click", (e) => {
+                if (!e.target.classList.contains("cat-btn")) return;
+
+                document.querySelectorAll(".cat-btn").forEach((btn) => btn.classList.remove("active"));
+                e.target.classList.add("active");
+
+                activeCategory = e.target.getAttribute("data-category");
+                renderProducts();
+            });
+
+            // Product grid click delegation (View Details & Add to Cart)
+            document.getElementById("product-grid").addEventListener("click", (e) => {
+                const addId = e.target.getAttribute("data-add-id");
+                if (addId) {
+                    addToCart(Number(addId));
+                    return;
+                }
+
+                const detailTarget = e.target.closest("[data-id]");
+                if (detailTarget) {
+                    openProductModal(Number(detailTarget.getAttribute("data-id")));
+                }
+            });
+
+            // Modal popup buttons
+            document.getElementById("close-modal-btn").addEventListener("click", closeProductModal);
+            document.getElementById("product-modal").addEventListener("click", (e) => {
+                if (e.target.id === "product-modal") {
+                    closeProductModal();
+                }
+            });
+
+            document.getElementById("modal-add-btn").addEventListener("click", () => {
+                if (currentModalProductId !== null) {
+                    addToCart(currentModalProductId);
+                    closeProductModal();
+                }
+            });
+
+            // Cart page quantity & remove button delegation
+            document.getElementById("cart-items-container").addEventListener("click", (e) => {
+                const incId = e.target.getAttribute("data-inc-id");
+                const decId = e.target.getAttribute("data-dec-id");
+                const remId = e.target.getAttribute("data-rem-id");
+
+                if (incId) updateItemQuantity(Number(incId), 1);
+                if (decId) updateItemQuantity(Number(decId), -1);
+                if (remId) removeFromCart(Number(remId));
+            });
+
+            // Simulated Place Order checkout button
+            document.getElementById("place-order-btn").addEventListener("click", () => {
+                if (cart.length === 0) return;
+
+                cart = [];
+                saveCart();
+                renderCartPage();
+                document.getElementById("order-success-box").classList.remove("hidden");
+            });
+        });
+    </script>
+</body>
+</html>
